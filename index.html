@@ -382,6 +382,8 @@
                 <button id="nav-home" class="nav-button" onclick="switchContent('home')">Home</button>
                 <button id="nav-shows" class="nav-button" onclick="switchContent('shows')">Shows</button>
                 <button id="nav-movies" class="nav-button" onclick="switchContent('movies')">Movies</button>
+                <button id="nav-vlogs" class="nav-button" onclick="switchContent('vlogs')">Vlogs</button>
+                <button id="nav-explainers" class="nav-button" onclick="switchContent('explainers')">WATVIO Explainers</button>
             </nav>
             <div class="ml-auto">
                 <button class="watvio-btn btn-outline text-sm px-4 py-2" onclick="logout()">Logout</button>
@@ -437,10 +439,13 @@
         const VALID_CREDENTIALS = {
             'attah17': '14072005',
             'ayan25': '250112',
-            'noman17': '17092004'
+            'noman17': '17092004',
+            // Credential Added
+            'subhan11': '11022010'
         };
 
         const SHOW_KEY = 'Running Wild with Alman';
+        const VLOG_KEY = 'Vlogs'; // Key for the new vlog series
 
         const CONTENT_DATA = {
             'shows': {
@@ -473,7 +478,26 @@
                     posterFile: 'nocturne.png', // Local file name
                     url: 'https://youtu.be/NWRo-pkNLzE'
                 }
-            ]
+            ],
+            // MODIFIED VLOG DATA STRUCTURE to match a 'series' for the modal
+            'vlogs': {
+                [VLOG_KEY]: {
+                    description: 'The latest trailers and exciting announcements from the studio.',
+                    vlogEpisodes: [
+                        { 
+                            name: 'Godzilla x Kong', 
+                            epNumber: 1, // Added episode number for display
+                            url: 'https://youtu.be/qoexsa_ySks' 
+                        },
+                        { 
+                            name: 'Mission Impossible', 
+                            epNumber: 2, // Added episode number for display
+                            url: 'https://youtu.be/Sjsr1VxNn6c'
+                        }
+                    ],
+                    posterFile: 'Vlogs.png' // Single poster for the vlog series
+                }
+            }
         };
         
         // --- Core Application Functions ---
@@ -495,7 +519,6 @@
                     switchContent('shows'); // Default to shows page
                 }, 500);
             } else {
-                // Use a simple custom alert/message box instead of window.alert()
                 showMessageBox('Login Failed', 'Invalid Username or Password. Please check your credentials.');
             }
         }
@@ -529,11 +552,16 @@
             } else if (section === 'movies') {
                 renderMovies(mainContent);
             } else if (section === 'home') {
-                  renderHome(mainContent);
+                renderHome(mainContent);
+            } else if (section === 'vlogs') { 
+                renderVlogs(mainContent); // Call the specific vlog renderer
+            } else if (section === 'explainers') { // MODIFICATION: Added Explainers renderer
+                renderExplainers(mainContent);
             }
         }
 
         function renderHome(container) {
+            // ... (Home function remains the same) ...
             container.innerHTML = `
                 <div class="container-padding">
                     <h1 class="text-3xl font-bold mb-4">Welcome to WATVIO!</h1>
@@ -549,6 +577,7 @@
         }
 
         function renderShows(container) {
+            // ... (Shows function remains the same) ...
             const showData = CONTENT_DATA.shows[SHOW_KEY];
             let html = `
                 <div class="content-row">
@@ -570,15 +599,12 @@
                 `;
             });
             
-            // REMOVED: Filler/Coming Soon content loop has been removed.
-
-            // Closes the content-scroll-container and content-row
             html += `</div></div>`;
-
             container.innerHTML = html;
         }
 
         function renderMovies(container) {
+            // ... (Movies function remains the same) ...
             const movie = CONTENT_DATA.movies[0];
             const imageUrl = movie.posterFile; 
 
@@ -594,6 +620,55 @@
                             </div>
                         </div>
                         </div>
+                </div>
+            `;
+        }
+        
+        // RENDER FUNCTION for VLOGS
+        function renderVlogs(container) {
+            const vlogSeries = CONTENT_DATA.vlogs[VLOG_KEY];
+            const imageUrl = vlogSeries.posterFile; 
+
+            container.innerHTML = `
+                <div class="content-row">
+                    <h2>${VLOG_KEY}</h2>
+                    <div class="container-padding">
+                        <p class="text-sm mb-4" style="color: var(--text-muted);">${vlogSeries.description}</p>
+                    </div>
+                    <div class="content-scroll-container">
+                        <div class="content-card group" style="flex: 0 0 320px; height: 180px;" onclick="openVlogModal('${VLOG_KEY}')">
+                            <img src="${imageUrl}" alt="${VLOG_KEY} Poster">
+                            <div class="overlay-text">
+                                ${VLOG_KEY}
+                                <span class="block text-xs font-normal" style="color: var(--accent-color);">Watch Vlogs/Trailers</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // MODIFICATION: New RENDER FUNCTION for Explainers
+        function renderExplainers(container) {
+            const EXPLAINERS_LINK = 'https://youtube.com/playlist?list=PLpc3Oz3Gy3FCiTFhAYBYuu1MWsQDm0pYJ&si=e7Otb_Tb48xavtfv';
+            const EXPLAINERS_TITLE = 'WATVIO Explainers';
+            const EXPLAINERS_POSTER = 'watvio explainers.png';
+
+            container.innerHTML = `
+                <div class="content-row">
+                    <h2>${EXPLAINERS_TITLE}</h2>
+                    <div class="container-padding">
+                        <p class="text-lg mb-6" style="color: var(--text-muted);">Click the thumbnail below to access the full YouTube playlist of WATVIO tutorials and guides.</p>
+                    </div>
+                    <div class="content-scroll-container">
+                        <div class="content-card group" style="flex: 0 0 320px; height: 180px;" onclick="window.open('${EXPLAINERS_LINK}', '_blank')">
+                            <img src="${EXPLAINERS_POSTER}" alt="${EXPLAINERS_TITLE} Thumbnail">
+                            <div class="overlay-text">
+                                ${EXPLAINERS_TITLE}
+                                <span class="block text-xs font-normal" style="color: var(--accent-color);">Click to Watch Playlist</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
         }
@@ -623,7 +698,7 @@
                 link.target = '_blank';
                 link.classList.add('episode-link');
                 link.innerHTML = `
-                    <span class="ep-number">E${index + 1}</span>
+                    <span class="ep-number">S${seasonIndex + 1} E${index + 1}</span>
                     <span class="ep-title">${ep.name}</span>
                 `;
                 linksContainer.appendChild(link);
@@ -632,11 +707,36 @@
             document.getElementById('episode-modal').style.display = 'block';
         }
 
+        // NEW MODAL FUNCTION for Vlogs
+        function openVlogModal(vlogKey) {
+            const vlogSeries = CONTENT_DATA.vlogs[vlogKey];
+            
+            document.getElementById('episode-modal-title').textContent = vlogKey;
+            const linksContainer = document.getElementById('episode-links-container');
+            linksContainer.innerHTML = ''; 
+
+            vlogSeries.vlogEpisodes.forEach((vlog) => {
+                const link = document.createElement('a');
+                link.href = vlog.url;
+                link.target = '_blank';
+                link.classList.add('episode-link');
+                // Format the display exactly as requested: ep-1, ep-2, etc.
+                link.innerHTML = `
+                    <span class="ep-number">EP-${vlog.epNumber}</span>
+                    <span class="ep-title">${vlog.name}</span>
+                `;
+                linksContainer.appendChild(link);
+            });
+
+            document.getElementById('episode-modal').style.display = 'block';
+        }
+
+        // The close function works for both the show and vlog modal
         function closeEpisodeModal() {
             document.getElementById('episode-modal').style.display = 'none';
         }
 
-        // --- Custom Message Box (To replace alert) ---
+        // --- Custom Message Box (Remains same) ---
         function showMessageBox(title, message) {
             let msgBox = document.getElementById('custom-message-box');
             if (!msgBox) {
@@ -665,7 +765,7 @@
             }, 3000);
         }
 
-        // --- Event Listeners ---
+        // --- Event Listeners (Remains same) ---
         document.getElementById('login-form').addEventListener('submit', login);
 
         // Close modal when user clicks anywhere outside of the modal
